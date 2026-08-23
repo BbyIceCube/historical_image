@@ -3,14 +3,10 @@ import multer from 'multer';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import serverless from 'serverless-http';
 
 dotenv.config();
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 const app = express();
 
@@ -435,7 +431,7 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
 
     // Call Gemini API
     const genAI = new GoogleGenerativeAI(apiKey);
-    
+
     // Active modern multimodal Gemini models
     const modelCandidates = [
       'gemini-3.6-flash',
