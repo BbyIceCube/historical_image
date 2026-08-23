@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import serverless from 'serverless-http';
 
 dotenv.config();
 
@@ -12,13 +13,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
 // Setup middleware
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
 
 // Configure Multer for in-memory image buffer
 const storage = multer.memoryStorage();
@@ -516,11 +515,5 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
   }
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`=======================================================`);
-  console.log(`🏛️  History Checker Server running on http://localhost:${PORT}`);
-  console.log(`📚  Wikipedia-Style Artifact Research & History Explorer`);
-  console.log(`🔑  Gemini API Key: ${process.env.GEMINI_API_KEY ? 'CONFIGURED' : 'NOT CONFIGURED (Demo/Fallback Mode Active)'}`);
-  console.log(`=======================================================`);
-});
+// Export serverless handler for Netlify
+export const handler = serverless(app);
