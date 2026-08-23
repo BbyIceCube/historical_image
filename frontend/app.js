@@ -331,17 +331,17 @@ async function startAnalysis() {
         throw new Error(json.error || 'Failed to retrieve preset.');
       }
     } else {
-      // Multi-part or JSON upload to /api/analyze
-      const formData = new FormData();
-      if (state.selectedFile) {
-        formData.append('image', state.selectedFile);
-      } else if (state.selectedImageDataUrl) {
-        formData.append('imageBase64', state.selectedImageDataUrl);
-      }
+      // Send as JSON base64 to avoid multipart/form-data issues on Netlify serverless functions
+      const payload = {
+        imageBase64: state.selectedImageDataUrl
+      };
 
       const res = await fetch('/api/analyze', {
         method: 'POST',
-        body: formData
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
       });
 
       const json = await res.json();
